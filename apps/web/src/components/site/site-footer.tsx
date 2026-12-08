@@ -3,10 +3,12 @@ import { Clock, MapPin, Phone } from 'lucide-react';
 import { LogoMark } from '@/components/brand/logo';
 import { InstagramIcon, WhatsAppIcon } from '@/components/ui/icons';
 import { prettyPhone, waLink } from '@/lib/format';
+import { googleReviewUrl } from '@/lib/seo';
 import type { PublicStore } from '@/lib/types';
 
 export function SiteFooter({ store, categories }: { store: PublicStore | null; categories: { name: string; slug: string }[] }) {
   const info = store?.info;
+  const reviewUrl = googleReviewUrl(info?.mapsUrl);
   const week = store?.hours.weeks[store.hours.season] ?? [];
   const weekdays = week.find((d) => d.weekday === 1);
   const saturday = week.find((d) => d.weekday === 6);
@@ -46,9 +48,17 @@ export function SiteFooter({ store, categories }: { store: PublicStore | null; c
           <ul className="mt-4 space-y-2.5 text-[0.95rem]">
             <li><Link className="hover:text-white" href="/farmacia">Horarios y ubicación</Link></li>
             <li><Link className="hover:text-white" href="/obras-sociales">Obras sociales</Link></li>
+            <li><Link className="hover:text-white" href="/catalogo/perfumeria?tag=arabe">Perfumes árabes</Link></li>
             <li><Link className="hover:text-white" href="/catalogo?decant=true">Decants</Link></li>
             <li><Link className="hover:text-white" href="/catalogo?promo=true">Promociones</Link></li>
             <li><Link className="hover:text-white" href="/pedido">Mi pedido</Link></li>
+            {reviewUrl && (
+              <li>
+                <a className="hover:text-white" href={reviewUrl} target="_blank" rel="noopener noreferrer">
+                  Opiná en Google
+                </a>
+              </li>
+            )}
           </ul>
         </div>
 

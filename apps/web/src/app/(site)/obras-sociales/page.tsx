@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
 import { InsurersSearch } from '@/components/site/insurers-search';
 import { getInsurers } from '@/lib/api';
+import { pageMeta } from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Obras sociales y prepagas',
-  description: 'Obras sociales y prepagas con las que trabaja Farmacia Amancio Fernández en Villa Gesell: IOMA, PAMI, OSDE, Swiss Medical, Galeno, OSECAC y más.',
-};
+export const metadata: Metadata = pageMeta({
+  path: '/obras-sociales',
+  title: 'Obras sociales y prepagas: PAMI, IOMA, OSDE y más',
+  description:
+    'Farmacia en Villa Gesell con PAMI, IOMA, OSDE, Swiss Medical, Galeno, OSECAC y más obras sociales y prepagas. Traé tu receta y tu credencial a Farmacia Amancio Fernández, Paseo 106 y Boulevard.',
+  keywords: ['farmacia PAMI Villa Gesell', 'farmacia IOMA Villa Gesell', 'farmacia OSDE Villa Gesell', 'farmacia obras sociales Villa Gesell', 'farmacia prepagas Villa Gesell'],
+});
 
 export default async function InsurersPage() {
   const insurers = await getInsurers();

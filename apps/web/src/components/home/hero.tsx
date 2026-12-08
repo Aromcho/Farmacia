@@ -105,6 +105,8 @@ export function Hero({
               <span className="tabular">{s.long}</span>
             </motion.p>
             <h1 id="hero-title" className="display-1 mt-4 text-balance lg:mt-6">
+              {/* el título de la página nombra a la farmacia para lectores de pantalla y buscadores */}
+              <span className="sr-only">{info?.name ?? 'Farmacia Amancio Fernández'}, farmacia y perfumería en Villa Gesell. </span>
               {['Más de 60 años', 'cuidándote.'].map((line, i) => (
                 <span key={line} className="block overflow-hidden pb-[0.08em]">
                   <motion.span className="block" initial={{ y: '105%' }} animate={{ y: 0 }} transition={{ delay: 0.5 + i * 0.12, duration: 1, ease }}>

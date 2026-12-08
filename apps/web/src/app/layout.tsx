@@ -2,25 +2,29 @@ import type { Metadata, Viewport } from 'next';
 import { Providers } from '@/components/site/providers';
 import { getStore } from '@/lib/api';
 import { SITE_URL } from '@/lib/media';
+import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME } from '@/lib/seo';
 import { figtree, youngSerif } from './fonts';
 import './globals.css';
+
+// Código de verificación de Google Search Console (opcional): GOOGLE_SITE_VERIFICATION en el .env de la web
+const GOOGLE_VERIFICATION = process.env.GOOGLE_SITE_VERIFICATION;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'Farmacia Amancio Fernández · Villa Gesell',
-    template: '%s · Farmacia Amancio Fernández',
+    default: `${SITE_NAME} · Farmacia y perfumería en Villa Gesell`,
+    template: `%s · ${SITE_NAME}`,
   },
-  description:
-    'Farmacia, perfumería y herboristería en 106 y Boulevard, Villa Gesell. Más de 60 años cuidándote. Perfumes originales y decants, maquillaje, dermocosmética, obras sociales y pedidos por WhatsApp con envío sin cargo.',
-  applicationName: 'Farmacia Amancio Fernández',
-  keywords: ['farmacia Villa Gesell', 'perfumería Villa Gesell', 'perfumes árabes', 'decants', 'farmacia de turno', 'obras sociales', 'Amancio Fernández'],
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: SITE_KEYWORDS,
   openGraph: {
     type: 'website',
     locale: 'es_AR',
-    siteName: 'Farmacia Amancio Fernández',
+    siteName: SITE_NAME,
   },
   formatDetection: { telephone: false },
+  ...(GOOGLE_VERIFICATION ? { verification: { google: GOOGLE_VERIFICATION } } : {}),
 };
 
 export const viewport: Viewport = {

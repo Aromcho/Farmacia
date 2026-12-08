@@ -5,20 +5,26 @@ import { ProductDetail } from '@/components/product/product-detail';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { getProduct } from '@/lib/api';
 import { absoluteMediaUrl, SITE_URL } from '@/lib/media';
+import { CITY, PHARMACY_ID, SITE_NAME, breadcrumbLd, ldJson, pageMeta, productTitle } from '@/lib/seo';
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = await getProduct(slug);
-  if (!p) return { title: 'Producto no encontrado' };
-  const title = [p.brand?.name, p.name].filter(Boolean).join(' ');
+  if (!p) return { title: 'Producto no encontrado', robots: { index: false } };
+  const title = productTitle(p);
   const img = p.images[0]?.media;
-  return {
-    title,
-    description: p.shortDescription ?? p.description ?? undefined,
-    openGraph: { title, description: p.shortDescription ?? undefined, images: img ? [{ url: absoluteMediaUrl(img.variants?.lg ?? img.path) }] : undefined },
-  };
+  const about = (p.shortDescription ?? p.description ?? '').trim();
+  return pageMeta({
+    path: `/producto/${p.slug}`,
+    // la búsqueda local es "<producto> villa gesell": la ciudad va en el título
+    title: `${title} en ${CITY}`,
+    ogTitle: title,
+    description: `${about}${about && !/[.!?]$/.test(about) ? '.' : ''} Conseguilo en ${SITE_NAME}, ${CITY}: retiro en el local o envío a domicilio sin cargo.`.trim(),
+    image: img ? absoluteMediaUrl(img.variants?.lg ?? img.path) : undefined,
+    keywords: [title, `${title} ${CITY}`, `${title} precio`, ...(p.brand ? [`${p.brand.name} ${CITY}`] : []), `${p.category.name} ${CITY}`],
+  });
 }
 
 export default async function ProductPage({ params }: Props) {
@@ -27,19 +33,36 @@ export default async function ProductPage({ params }: Props) {
   if (!p) notFound();
 
   const price = p.cashPrice ?? p.price;
+  const name = productTitle(p);
+  const url = `${SITE_URL}/producto/${p.slug}`;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'Product',
-    name: [p.brand?.name, p.name].filter(Boolean).join(' '),
+    name,
     description: p.description ?? p.shortDescription ?? undefined,
     image: p.images.map((i) => absoluteMediaUrl(i.media.variants?.lg ?? i.media.path)),
     brand: p.brand ? { '@type': 'Brand', name: p.brand.name } : undefined,
     category: p.category.name,
-    url: `${SITE_URL}/producto/${p.slug}`,
+    url,
     ...(p.showPrice && price
-      ? { offers: { '@type': 'Offer', priceCurrency: 'ARS', price, availability: p.available ? 'https://schema.org/InStock' : 'https://schema.org/LimitedAvailability' } }
+      ? {
+          offers: {
+            '@type': 'Offer',
+            url,
+            priceCurrency: 'ARS',
+            price,
+            itemCondition: 'https://schema.org/NewCondition',
+            availability: p.available ? 'https://schema.org/InStock' : 'https://schema.org/LimitedAvailability',
+            seller: { '@id': PHARMACY_ID },
+          },
+        }
       : {}),
   };
+  const crumbs = breadcrumbLd([
+    { name: 'Inicio', path: '/' },
+    { name: p.category.name, path: `/catalogo/${p.category.slug}` },
+    { name, path: `/producto/${p.slug}` },
+  ]);
 
   return (
     <div className="pb-24 pt-[calc(var(--header-h)+env(safe-area-inset-top))] lg:pb-0">
@@ -54,7 +77,8 @@ export default async function ProductPage({ params }: Props) {
           </div>
         </section>
       )}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(crumbs) }} />
     </div>
   );
 }

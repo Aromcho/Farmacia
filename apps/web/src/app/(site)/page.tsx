@@ -4,15 +4,23 @@ import { DecantsFeature } from '@/components/home/decants-feature';
 import { Hero } from '@/components/home/hero';
 import { InstagramGrid } from '@/components/home/instagram-grid';
 import { InsurersTeaser } from '@/components/home/insurers-teaser';
+import { LocalGuide } from '@/components/home/local-guide';
 import { PerfumeShowcase } from '@/components/home/perfume-showcase';
 import { VisitSection } from '@/components/home/visit-section';
 import { ProductRail } from '@/components/catalog/product-rail';
 import { SectionHeading } from '@/components/ui/section-heading';
-import { getCategories, getHighlights, getInstagram, getInsurers, getProduct, getProducts, getStore } from '@/lib/api';
+import { getCategories, getFacets, getHighlights, getInstagram, getInsurers, getProduct, getProducts, getStore } from '@/lib/api';
 import { VIDEO_HIGHLIGHT_SLUGS, videoHighlights } from '@/lib/product-videos';
+import { SITE_DESCRIPTION, SITE_NAME, TAG_LANDING_PATHS, pageMeta } from '@/lib/seo';
+
+export const metadata = pageMeta({
+  path: '/',
+  title: { absolute: `${SITE_NAME} · Farmacia y perfumería en Villa Gesell` },
+  description: SITE_DESCRIPTION,
+});
 
 export default async function HomePage() {
-  const [store, highlights, categories, ella, el, arabes, decants, nuevos, insurers, posts] = await Promise.all([
+  const [store, highlights, categories, ella, el, arabes, decants, nuevos, insurers, posts, facets, ...tagCounts] = await Promise.all([
     getStore(),
     getHighlights(),
     getCategories(),
@@ -23,7 +31,11 @@ export default async function HomePage() {
     getProducts({ isNew: true, sort: 'new', pageSize: 12 }),
     getInsurers(),
     getInstagram(12),
+    getFacets(),
+    // landings por etiqueta: solo se enlazan las que tienen productos
+    ...TAG_LANDING_PATHS.map((t) => getProducts({ category: t.category, tag: t.tag, pageSize: 1 })),
   ]);
+  const tagPaths = TAG_LANDING_PATHS.filter((_, i) => tagCounts[i].total > 0).map((t) => t.path);
   // historias de video: se arman con las fichas de los productos (si falla alguna, se omite)
   const videoProducts = Object.fromEntries(
     await Promise.all(VIDEO_HIGHLIGHT_SLUGS.map(async (slug) => [slug, await getProduct(slug).catch(() => null)] as const)),
@@ -59,6 +71,13 @@ export default async function HomePage() {
       <InsurersTeaser insurers={insurers} />
       <VisitSection />
       <InstagramGrid posts={posts} url={store?.info?.instagramUrl} />
+      <LocalGuide
+        info={store?.info ?? null}
+        insurers={insurers.length}
+        tagPaths={tagPaths}
+        hasDecants={decants.total > 0}
+        hasStanley={facets.brands.some((b) => b.slug === 'stanley')}
+      />
     </>
   );
 }
